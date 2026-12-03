@@ -25,7 +25,7 @@ Pynthesisプロジェクト群 (specification/pynesis/pyntaxis/qurge) で共有�
 
    このプラグインのスキル・方針の決め方・コーディング規約は，自動メモリ機能を使わないことを前提としている．プラグインからは自動メモリ機能の設定を入れられないため，プロジェクトごとに記載する．
 
-1. Claude Codeで`/plugin install for-pynthesis-skills@for-pynthesis-skills`を実行する．
+1. Claude Codeで`/plugin install for-pynthesis-skills@for-pynthesis-skills`を実行する．  
 
    インストール先は`--scope`で選べる(省略時は`user`)．
 
@@ -43,7 +43,7 @@ Pynthesisプロジェクト群 (specification/pynesis/pyntaxis/qurge) で共有�
    claude plugin marketplace update for-pynthesis-skills
    ```
 
-1. インストール済みプラグイン本体を最新化する．
+1. インストール済みプラグイン本体を最新化する．  
 
    ```
    claude plugin update for-pynthesis-skills@for-pynthesis-skills --scope user
