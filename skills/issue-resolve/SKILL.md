@@ -643,7 +643,7 @@ AIレビュー(`claude -p`)・人間レビューのいずれであっても，�
     - 実機での動作確認(4.2．行う場合のみ)  
     - 自動レビューの省略の承認(手順3・4.5．行う場合のみ)  
     - `git worktree remove --force`による削除の前の承認(手順6)  
-    - `issue-create`スキルによるissueの起票．承認の求め方は`issue-create`スキルに従う  
+    - GitHubにissueを作成する前の承認．`issue-create`スキルの手順に従い，タイトル・本文・ラベルを示して得る  
     - 破壊的操作(force push，reset --hard等)  
 - 1issueに対して複数のPRがある場合，closeキーワードを持つPRは1つだけにする  
 - マージは決して行わない  
