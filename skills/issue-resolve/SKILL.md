@@ -78,27 +78,27 @@ gh api --paginate repos/tt-and-tk/<repo>/issues/<番号>/comments --jq '.[] | {c
 issueが，別のissueやPRに書かれた指摘や報告を要約して載せている場合は，その原文も読む．要約では言葉が変わり，原文の意図からずれることがあるためである．読むのは対象のissueが要約しているものだけとし，原文がさらに要約している先はたどらない．原文の場所によって，読み方は次のように分かれる．  
 
 - issue: issue本文とコメントを取得するコマンドで，そのissueを読む  
-- PR: 指摘に加えて，指摘への対応も読む．指摘を受けて行った修正は，指摘した人が求めた形を示し，原文の意図を確かめる手がかりになるためである  
+- PR: 原文の指摘と，指摘を受けて行った修正を読む．修正は，指摘した人が求めた形を示し，原文の意図を確かめる手がかりになるためである  
 
-PRの指摘と，指摘への返信は，次のコマンドで読む．2行目は，PRへのコメントから下書きの記録(4.2)を除く．下書きの記録は下書きの全文を含んで長く，指摘を含まないためである．  
+    指摘と，指摘への返信は，次のコマンドで読む．PRへのコメントの取得では，下書きの記録(4.2)を除く．下書きの記録は，下書きの全文を含んで長く，指摘を含まないためである．  
 
-```
-gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/comments --jq '.[] | {id, created_at, user: .user.login, path, line, original_line, in_reply_to_id, body}'
-gh api --paginate repos/tt-and-tk/<repo>/issues/<番号>/comments --jq '.[] | select(.body | test("^🤖 自動投稿\\r?\\n下書きの記録\\(") | not) | {created_at, html_url, user: .user.login, body}'
-gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/reviews --jq '.[] | select(.body != "") | {submitted_at, html_url, user: .user.login, body}'
-```
+    ```
+    gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/comments --jq '.[] | {id, created_at, user: .user.login, path, line, original_line, in_reply_to_id, body}'
+    gh api --paginate repos/tt-and-tk/<repo>/issues/<番号>/comments --jq '.[] | select(.body | test("^🤖 自動投稿\\r?\\n下書きの記録\\(") | not) | {created_at, html_url, user: .user.login, body}'
+    gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/reviews --jq '.[] | select(.body != "") | {submitted_at, html_url, user: .user.login, body}'
+    ```
 
-指摘を受けて行った修正は，次の1行目でPRのコミットを一覧し，指摘より後に指摘へ対応したコミットを日時とメッセージから選んで，2行目でその差分を読む．  
+    指摘を受けて行った修正は，次のコマンドで読む．PRのコミットを一覧し，指摘より後に指摘へ対応したコミットを日時とメッセージから選んで，その差分を読む．  
 
-```
-gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/commits --jq '.[] | {sha, date: .commit.committer.date, message: .commit.message}'
-gh api repos/tt-and-tk/<repo>/commits/<SHA> -H "Accept: application/vnd.github.diff"
-```
+    ```
+    gh api --paginate repos/tt-and-tk/<repo>/pulls/<番号>/commits --jq '.[] | {sha, date: .commit.committer.date, message: .commit.message}'
+    gh api repos/tt-and-tk/<repo>/commits/<SHA> -H "Accept: application/vnd.github.diff"
+    ```
 
-内容が食い違う場合は，次のように扱う．  
+issue本文・コメント・原文の内容が食い違う場合は，次のように扱う．  
 
 - 本文とコメント，またはコメント同士: 新しいコメントを優先する．ただし本文はコメントの後に編集されている場合があり，その編集日時は取得できない．そのため，本文と新しいコメントのどちらが最新の意図か判断できない場合は，手順3で方針を固める前にユーザーに尋ねる  
-- issueの記述と原文: issueが原文に無い限定や条件を加えている場合と，原文の内容を落としている場合は，手順3で方針を固める前にユーザーに尋ねる．issueが要約で意図を変えたのか，起票した人が意図して変えたのかを，実行側は判断できないためである  
+- issueの記述と原文: issueの記述が，原文に無い限定や条件を加えているか，原文の内容を落としていれば，食い違うとみなす．この場合は，手順3で方針を固める前にユーザーに尋ねる．issueが要約で意図を変えたのか，起票した人が意図して変えたのかを，実行側は判断できないためである  
 
 ## 2. 調査
 
@@ -852,7 +852,7 @@ AIレビュー(`claude -p`)・人間レビューのいずれであっても，�
 - 対応すると判断した指摘は，手順4で従う`planning-guide.md`の「構成を決める」とコーディング規約に従って直す．直した後の記述は，その記述が最初から書かれていた場合にどう書くべきだったかを検討して決める．検討する範囲には，指摘された記述を残すかどうかも含む．文章に文や語句を足すときは，例えば次のことを確かめる  
   - 指摘の原因になった既存の記述を書き換えるだけで直せるか  
   - 足す内容を，同じ節のほかの記述がすでに述べているか  
-- 指摘された記述と同じ内容を，このissueの対応でほかのリポジトリにも書いている場合は，そちらも指摘への対応と同じ形に直す  
+- 指摘された記述と同じ内容を，このissueの対応でほかのリポジトリにも書いている場合は，そちらも，指摘された記述を直した後と同じ形に直す  
 - 対応した指摘はその内容を，対応しなかった指摘(無視・反論)はその理由を，PR上のコメントに残す(黙って無視しない)．対応した内容はコミットメッセージにも記録する．ここでのコメントはPR上のコメントであり，ソースコード中のコメント(`//`等)を書くことではない．コメントの単位はレビューの種類によって異なる  
   - AIレビュー(`claude -p`)の指摘: 返信先になるPR上のコメントが存在しないため，観点の呼び出し1回分の指摘を4.4のサマリーコメント1件にまとめて残す  
   - 人間レビューの指摘: 4.5の返信で，指摘1つにつき1件残す．対応内容には，修正内容または対応しなかった理由だけを書く．元の記述と指摘は，返信したスレッド，または返信に書いた返信先のURLと指摘の要旨から辿れるためである  
