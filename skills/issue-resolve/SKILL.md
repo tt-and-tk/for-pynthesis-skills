@@ -20,11 +20,10 @@ GitHub issueへの対応 (調査・ブランチ作成・修正・PR作成) を�
 
 ## 一時ファイル
 
-一時ファイルとは，コマンドへ渡す文章を保存するファイルと，コマンドの出力を保存するファイルをいう．  
+一時ファイルとは，コマンドへ渡す文章を保存するファイルと，コマンドの出力を保存するファイルをいう．一時ファイルは，コーディング規約の「ファイル操作について」に従い，スクラッチパッドに置く．  
 
-- 置き場所: スクラッチパッドのディレクトリに置く．このディレクトリは，Claude Codeがセッションごとに用意する一時ディレクトリで，パスはシステムプロンプトに示される．コマンド中では，その絶対パスを`<スクラッチパッド>`と書く  
 - 名前: `<用途>-<語句>.<拡張子>`の形とする．同時に使う一時ファイルには，語句を変えて異なる名前を付ける  
-- 削除: 行わない．スクラッチパッドのディレクトリはリポジトリの外にあり，残っても作業に影響しないためである  
+- コマンド中の書き方: スクラッチパッドの絶対パスを`<スクラッチパッド>`と書く  
 
 ## 文章の渡し方
 
@@ -816,20 +815,20 @@ claude plugin update for-pynthesis-skills@for-pynthesis-skills --scope user
 - 働かなかった理由が同じで現れ方(文型や記述の種類)が今回と異なる別の例を挙げ，その例にも修正案が効くと示せる  
 - 変更後も，項目の狙いは果たされる(変更しすぎていない)．狙い自体が不要になったと判断して項目を削る場合は，その判断の理由を示す  
 
-項目の狙いは，その項目が足されたときの理由から読み取る．理由は，`for-pynthesis-skills`の最新のmainを全履歴でcloneして調べる(プラグインとして取得されたコピーは履歴を持たないため)．  
+項目の狙いは，その項目が足されたときの理由から読み取る．理由は，`for-pynthesis-skills`の最新のmainを全履歴でスクラッチパッドにcloneして調べる(プラグインとして取得されたコピーは履歴を持たないため)．  
 - 項目の行番号は，cloneしたファイルで取り直す．最新のmainで既に直っている項目は，提案の対象から除く  
 - `git log -L`で項目の行を変えたコミットを古い順に並べ，項目を足したコミットと，その後に書き換えたコミットを特定する  
 - 各コミットのメッセージと，そのコミットを含むPRの本文から理由を読む．PRの本文に`Closes`で示されたissueがあれば，その本文も読む  
 - コミットを含むPRが無い場合は，コミットメッセージだけから読む．理由が読み取れなかった場合は，項目の文面から推測した狙いを，推測である旨を添えて示す  
 
-以下のコマンドのうち，cloneと削除のコマンドは1回だけ実行し，それ以外は項目ごとに実行する．  
+以下のコマンドのうち，cloneと最新化はどちらか一方を1回だけ実行する．clone先が無ければcloneし，あればpullで最新化する．それ以外のコマンドは項目ごとに実行する．  
 
 ```
-git clone https://github.com/tt-and-tk/for-pynthesis-skills.git "<作業中のローカルリポジトリ>/.worktrees/for-pynthesis-skills-history"
-git -C "<cloneしたディレクトリの絶対パス>" log --reverse --format="%H %s" -L <開始行>,<終了行>:<ファイル>
+git clone https://github.com/tt-and-tk/for-pynthesis-skills.git "<スクラッチパッド>/history-for-pynthesis-skills"
+git -C "<スクラッチパッド>/history-for-pynthesis-skills" pull
+git -C "<スクラッチパッド>/history-for-pynthesis-skills" log --reverse --format="%H %s" -L <開始行>,<終了行>:<ファイル>
 gh api repos/tt-and-tk/for-pynthesis-skills/commits/<コミットのSHA>/pulls --jq '.[] | {number, title, body}'
 gh api repos/tt-and-tk/for-pynthesis-skills/issues/<issue番号> --jq .body
-rm -rf "<cloneしたディレクトリの絶対パス>"
 ```
 
 提案の作成後，次を行う．  
